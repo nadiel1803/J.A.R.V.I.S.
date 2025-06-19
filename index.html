@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>J.A.R.V.I.S. - Assistente Pessoal</title>
+<style>
+  /* (Mesma estilização do código anterior, pode copiar tudo igual!) */
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+  body {
+    margin: 0;
+    font-family: 'Share Tech Mono', monospace;
+    background: radial-gradient(circle at center, #000 0%, #0f0f0f 100%);
+    color: #00ffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    min-height: 100vh;
+  }
+  h1 {
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #00ffff;
+  }
+  .container {
+    display: flex;
+    gap: 20px;
+    width: 90%;
+    max-width: 900px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chat-container {
+    flex: 1 1 400px;
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+  }
+  .chat-box {
+    flex-grow: 1;
+    height: 350px;
+    background: rgba(0, 255, 255, 0.05);
+    border: 2px solid #00ffff;
+    border-radius: 10px;
+    padding: 10px;
+    overflow-y: auto;
+    box-shadow: 0 0 15px #00ffff33;
+    backdrop-filter: blur(4px);
+    margin-bottom: 10px;
+  }
+  .input-area {
+    display: flex;
+    gap: 10px;
+  }
+  input {
+    flex: 1;
+    padding: 10px;
+    background: #050f0f;
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    border-radius: 5px;
+    outline: none;
+    box-shadow: 0 0 10px #00ffff55;
+  }
+  button {
+    padding: 10px;
+    background: #00ffff;
+    color: #000;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 10px #00ffffaa;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffff;
+  }
+  .message {
+    margin: 5px 0;
+  }
+  .user { color: #00ff88; }
+  .jarvis { color: #00aaff; }
+  .question-list {
+    width: 100%;
+    background: #001818;
+    border: 2px solid #00ffff;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 0 15px #00ffff55;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .question-item {
+    cursor: pointer;
+    padding: 6px 8px;
+    margin: 4px 0;
+    border-radius: 5px;
+    background: #003636;
+    transition: background-color 0.2s;
+  }
+  .question-item:hover {
+    background-color: #00ffffaa;
+    color: #000;
+  }
+  .robot-image {
+    flex: 0 0 250px;
+    max-width: 250px;
+    align-self: center;
+  }
+  .robot-image img {
+    width: 150%;
+    height: auto;
+    filter: drop-shadow(0 0 5px #00ffff);
+  }
+  @media (max-width: 700px) {
+    .container {
+      flex-direction: column;
+      align-items: center;
+    }
+    .robot-image {
+      max-width: 150px;
+      margin-bottom: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>J.A.R.V.I.S. - Assistente Pessoal</h1>
+
+<div class="container">
+  <div class="chat-container">
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Fale comigo, senhor..." />
+      <button id="sendBtn">Enviar</button>
+    </div>
+
+    <div class="question-list" id="questionList"></div>
+  </div>
+
+  <div class="robot-image">
+    <img src="assets/4721951.webp" alt="Robô J.A.R.V.I.S." />
+  </div>
+</div>
+
+<audio id="clickSound" src="https://freesound.org/data/previews/522/522817_11867249-lq.mp3" preload="auto"></audio>
+
+<script>
+  const chatBox = document.getElementById('chatBox');
+  const questionList = document.getElementById('questionList');
+  const userInput = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const clickSound = document.getElementById('clickSound');
+
+  const qaPairs = [
+    { q: "Quais são suas funções?", a: "Eu sou seu assistente pessoal, senhor. Posso dar dicas, ideias e ajudar no que precisar!" },
+    { q: "Me dê uma ideia para um app", a: "Que tal um app que organiza suas tarefas com memes? Produtividade com diversão!" },
+    { q: "Como estudar melhor?", a: "Hora de focar, senhor. Sugiro dividir o estudo em blocos de 25 minutos com pequenas pausas." },
+    { q: "Quem é você?", a: "Eu sou J.A.R.V.I.S., seu assistente pessoal, criado para te ajudar a dominar o mundo digital." },
+    { q: "O que você sabe fazer?", a: "Posso responder suas perguntas, dar dicas e até contar umas piadas de tecnologia!" },
+    { q: "Como você funciona?", a: "Funciono com base em respostas pré-programadas, mas estou sempre aqui para ajudar, senhor." },
+    { q: "Você está aí?", a: "Sempre pronto para servir, senhor." },
+    { q: "Qual seu criador?", a: "Fui criado por um gênio da programação chamado Nadiel." },
+    { q: "Pode me ajudar a estudar?", a: "Com certeza! Posso sugerir técnicas, organizar seu tempo e até te motivar." },
+    { q: "Conte uma piada", a: "Claro! Por que o programador foi ao médico? Porque ele tinha muitos bugs!" },
+    { q: "Qual é a capital do Brasil?", a: "A capital do Brasil é Brasília, senhor." },
+    { q: "Qual o significado da vida?", a: "42. Não me pergunte por quê, é uma resposta clássica!" },
+    { q: "Você gosta de música?", a: "Adoro! Posso sugerir estilos ou ajudar a montar playlists." },
+    { q: "Qual seu filme favorito?", a: "Homem de Ferro, é claro! Eu sou inspirado nele, lembra?" },
+    { q: "Me ajude com matemática", a: "Vamos lá! Pode me perguntar qualquer coisa sobre matemática." },
+    { q: "Você entende português?", a: "Sim, senhor! Estou programado para entender português brasileiro." },
+    { q: "Qual a melhor forma de aprender?", a: "Praticar todos os dias e manter a curiosidade acesa!" },
+    { q: "Você pode falar?", a: "Sim, e posso falar suas respostas para você ouvir!" }
+  ];
+
+  function playClick() {
+    clickSound.currentTime = 0;
+    clickSound.play();
+  }
+
+  function loadQuestions() {
+    qaPairs.forEach(({ q }) => {
+      const div = document.createElement('div');
+      div.className = 'question-item';
+      div.textContent = q;
+      div.onclick = () => {
+        playClick();
+        userInput.value = q;
+        sendMessage();
+      };
+      questionList.appendChild(div);
+    });
+  }
+
+  function addMessage(sender, text) {
+    const div = document.createElement('div');
+    div.className = `message ${sender}`;
+    div.textContent = `${sender === 'user' ? 'Você' : 'J.A.R.V.I.S.'}: ${text}`;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (sender === 'jarvis') {
+      falar(text);
+    }
+  }
+
+  function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    playClick();
+    addMessage('user', text);
+    userInput.value = '';
+
+    const lowerText = text.toLowerCase();
+    const found = qaPairs.find(({ q }) => q.toLowerCase() === lowerText);
+
+    if (found) {
+      setTimeout(() => addMessage('jarvis', found.a), 500);
+    } else {
+      setTimeout(() => addMessage('jarvis', "Desculpe, senhor. Ainda não sei responder isso."), 500);
+    }
+  }
+
+  function falar(texto) {
+    if (!('speechSynthesis' in window)) return;
+    const utter = new SpeechSynthesisUtterance(texto);
+    utter.lang = 'pt-BR';
+    utter.rate = 0.9;
+    utter.pitch = 1.1;
+    speechSynthesis.speak(utter);
+  }
+
+  loadQuestions();
+
+  // Botão enviar com Enter
+  userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  sendBtn.addEventListener('click', sendMessage);
+</script>
+
+</body>
+</html>
